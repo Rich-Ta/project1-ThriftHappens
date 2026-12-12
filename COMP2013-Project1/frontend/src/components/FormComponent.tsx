@@ -1,4 +1,4 @@
-import type { FormComponentProps } from "./ThriftHappens";
+import type { FormComponentProps } from "../types/appTypes";
 import type { Fit, ClothingSize, ClothingCategory } from "../data/data";
 
 const fit: Fit[] = ["men", "women", "kids"];

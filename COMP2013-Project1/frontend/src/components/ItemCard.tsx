@@ -1,15 +1,17 @@
 import { type ClothingProduct } from "../data/data";
+import type { CardMode } from "../types/authTypes";
 
 interface ItemCardProps {
+  mode: CardMode;
   product: ClothingProduct;
   userQuantity: number;
   remainQuantity: number;
-  handleItemQuantityChange: (
+  handleItemQuantityChange?: (
     productId: number,
     delta: number,
     quantity: number,
   ) => void;
-  handleAddToCheckout: (
+  handleAddToCheckout?: (
     id: number,
     image: string,
     name: string,
@@ -17,11 +19,12 @@ interface ItemCardProps {
     userQuantity: number,
     price: number,
   ) => void;
-  handleDeleteItem: (id: number) => void;
-  handleEditItem: (id: number) => void;
+  handleDeleteItem?: (id: number) => void;
+  handleEditItem?: (id: number) => void;
 }
 
 function ItemCard({
+  mode,
   product,
   userQuantity,
   remainQuantity,
@@ -45,53 +48,60 @@ function ItemCard({
         In stock: {remainQuantity}{" "}
         {remainQuantity === 0 ? "(Out of Stock)" : ""}
       </p>
+      <br />
+      {mode === "customer" &&
+        handleItemQuantityChange &&
+        handleAddToCheckout && (
+          <div>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                handleItemQuantityChange(product.id, -1, remainQuantity);
+              }}
+              disabled={userQuantity === 0}
+            >
+              -
+            </button>
 
-      <div className="quantity-selector">
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            handleItemQuantityChange(product.id, -1, remainQuantity);
-          }}
-          disabled={userQuantity === 0}
-        >
-          -
-        </button>
+            <h4>Item(s) selected: {userQuantity}</h4>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                handleItemQuantityChange(product.id, 1, remainQuantity);
+              }}
+              disabled={remainQuantity === 0 || userQuantity >= remainQuantity}
+            >
+              +
+            </button>
 
-        <h4>Item(s) selected: {userQuantity}</h4>
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            handleItemQuantityChange(product.id, 1, remainQuantity);
-          }}
-          disabled={remainQuantity === 0 || userQuantity >= remainQuantity}
-        >
-          +
-        </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                handleAddToCheckout(
+                  product.id,
+                  product.image,
+                  product.name,
+                  product.quantity,
+                  userQuantity,
+                  product.price,
+                );
+              }}
+              disabled={userQuantity === 0}
+            >
+              Add to Checkout
+            </button>
+          </div>
+        )}
 
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            handleAddToCheckout(
-              product.id,
-              product.image,
-              product.name,
-              product.quantity,
-              userQuantity,
-              product.price,
-            );
-          }}
-          disabled={userQuantity === 0}
-        >
-          Add to Checkout
-        </button>
-      </div>
-      <div>
-        <button onClick={() => handleEditItem(product.id)}>Edit</button>
-        <button onClick={() => handleDeleteItem(product.id)}>Delete</button>
-      </div>
+      {mode === "admin" && (
+        <div>
+          <button onClick={() => handleEditItem?.(product.id)}>Edit</button>
+          <button onClick={() => handleDeleteItem?.(product.id)}>Delete</button>
+        </div>
+      )}
     </div>
   );
 }

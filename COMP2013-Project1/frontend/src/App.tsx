@@ -1,16 +1,40 @@
 import "./App.css";
-import ThriftHappens from "./components/ThriftHappens";
+import HomePage from "./components/HomePage";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import BrowsePage from "./components/BrowsePage";
+import LoginPage from "./components/LoginPage";
+import RegisterPage from "./components/RegisterPage";
+import PrivateRoute from "./components/PrivateRoute";
+import CustomerPage from "./components/CustomerPage";
+import AdminPage from "./components/AdminPage";
+import NotAuthorizedPage from "./components/NotAuthourizedPage";
+import PageNotFound from "./components/PageNotFound";
 
 function App() {
   return (
-    <>
-      <div>
-        <h1>Thrift Happens</h1>
-        <p>Take a look at our stock of second hand clothing.</p>
+    <Router>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
 
-        <ThriftHappens />
-      </div>
-    </>
+        <Route path="/browse" element={<BrowsePage />} />
+
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route element={<PrivateRoute requiredRole="customer" />}>
+          <Route path="/shop" element={<CustomerPage />} />
+        </Route>
+
+        <Route element={<PrivateRoute requiredRole="admin" />}>
+          <Route path="/admin" element={<AdminPage />} />
+        </Route>
+
+        <Route path="/not-authorized" element={<NotAuthorizedPage />} />
+
+        <Route path="*" element={<PageNotFound />} />
+      </Routes>
+    </Router>
   );
 }
 

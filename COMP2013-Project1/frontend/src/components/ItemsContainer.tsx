@@ -1,30 +1,11 @@
 import ItemCard from "./ItemCard";
-import { type ClothingProduct } from "../data/data";
-import type { ItemQuantity } from "./ThriftHappens";
+import type { ClothingProduct } from "../data/data";
+import type { ItemsContainerProps } from "../types/appTypes";
 
-interface ItemsContainerProps {
-  products: ClothingProduct[];
-  itemQuantity: ItemQuantity[];
-  handleItemQuantityChange: (
-    productId: number,
-    delta: number,
-    quantity: number,
-  ) => void;
-  handleAddToCheckout: (
-    id: number,
-    image: string,
-    name: string,
-    quantity: number,
-    userQuantity: number,
-    price: number,
-  ) => void;
-  handleDeleteItem: (id: number) => void;
-  handleEditItem: (id: number) => void;
-}
-
-function ItemsContainer({
+export default function ItemsContainer({
   products,
-  itemQuantity,
+  mode,
+  itemQuantity = [],
   handleItemQuantityChange,
   handleAddToCheckout,
   handleDeleteItem,
@@ -32,7 +13,7 @@ function ItemsContainer({
 }: ItemsContainerProps) {
   return (
     <div className="items-container">
-      {products.map((product) => {
+      {products.map((product: ClothingProduct) => {
         const selectedItem = itemQuantity.find(
           (item) => item.id === product.id,
         );
@@ -43,8 +24,9 @@ function ItemsContainer({
           <ItemCard
             key={product.id}
             product={product}
-            userQuantity={selectedItem.userQuantity}
-            remainQuantity={selectedItem.remainQuantity}
+            mode={mode}
+            userQuantity={selectedItem?.userQuantity ?? 0}
+            remainQuantity={selectedItem?.remainQuantity ?? product.quantity}
             handleItemQuantityChange={handleItemQuantityChange}
             handleAddToCheckout={handleAddToCheckout}
             handleDeleteItem={handleDeleteItem}
@@ -55,5 +37,3 @@ function ItemsContainer({
     </div>
   );
 }
-
-export default ItemsContainer;

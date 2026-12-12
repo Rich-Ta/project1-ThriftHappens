@@ -1,4 +1,4 @@
-import type { CheckoutItems } from "./ThriftHappens";
+import type { CheckoutItems } from "../types/appTypes";
 import CheckoutCard from "./CheckoutCard";
 
 interface CheckoutContainerProps {
